@@ -22,5 +22,4 @@ public class Score : MonoBehaviour
             Destroy(gameObject); // if an instance already exists, destroy this new one
         }
     }
-
 }

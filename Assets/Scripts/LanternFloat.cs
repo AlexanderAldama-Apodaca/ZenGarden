@@ -1,15 +1,32 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
+/// <summary>
+/// Controls the upward floating behavior of a lantern after it is released,
+/// and displays a temporary UI message when that happens.
+/// </summary>
 public class LanternFloat : MonoBehaviour
 {
-    private bool floatUpToggle = false; // marks whether the lantern is floating up
+    // Determines whether the lantern should currently be floating upward
+    private bool floatUpToggle = false;
+
+    // Speed at which the lantern rises (units per second)
     [SerializeField] float floatUpSpeed = 1.2f;
 
-    // Update is called once per frame
+    // Reference to a UI GameObject
+    public GameObject messageUI;
+
+    // How long the message should remain visible (in seconds)
+    public float messageDuration = 3f;
+
+    /// <summary>
+    /// Called once per frame.
+    /// If floating is enabled, move the lantern upward continuously.
+    /// </summary>
     void Update()
     {
-        // if the float up toggle is enabled, the lantern should be floating up
+        // if the float up toggle is enabled, move the lantern upward
         if (floatUpToggle)
         {
             FloatLanternUp();
@@ -24,7 +41,11 @@ public class LanternFloat : MonoBehaviour
     /// <param name="val"></param>
     public void SetFloatUpToggle(bool val)
     {
+        // Set the floating state
         floatUpToggle = val;
+
+        // Show the associated UI message
+        ShowMessage();
     }
 
     /// <summary>
@@ -33,6 +54,35 @@ public class LanternFloat : MonoBehaviour
     /// </summary>
     public void FloatLanternUp()
     {
+        // Increase the Y position gradually based on speed and frame time
         transform.position += new Vector3(0, floatUpSpeed * Time.deltaTime, 0);
+    }
+
+    /// <summary>
+    /// Starts the process of showing the message UI.
+    /// Stops any currently running message coroutine to prevent overlap.
+    /// </summary>
+    void ShowMessage()
+    {
+        // Stop any existing message display coroutine to prevent multiple overlapping timers
+        StopAllCoroutines();
+
+        // Start a new coroutine to display the message
+        StartCoroutine(DisplayMessage());
+    }
+
+    /// <summary>
+    /// Coroutine that handles showing the message for a set duration, then hiding it again.
+    /// </summary>
+    IEnumerator DisplayMessage()
+    {
+        // Enable the message UI so it becomes visible
+        messageUI.SetActive(true);
+
+        // Wait for the specified duration
+        yield return new WaitForSeconds(messageDuration);
+
+        // Disable the message UI after the delay
+        messageUI.SetActive(false);
     }
 }
